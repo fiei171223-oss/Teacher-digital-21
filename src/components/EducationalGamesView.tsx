@@ -16,8 +16,10 @@ import {
   Play,
   Users,
   Timer,
-  List
+  List,
+  Download
 } from 'lucide-react';
+import * as XLSX from 'xlsx';
 import { educationalGamesListData } from '../data/educationalGamesList';
 
 interface GameItem {
@@ -73,6 +75,31 @@ const defaultGames: GameItem[] = [
 ];
 
 export default function EducationalGamesView({ onBack }: { onBack: () => void }) {
+  const handleExportExcel = () => {
+    const worksheetData = educationalGamesListData.map(game => ({
+      'ល.រ': game.id,
+      'ឈ្មោះល្បែង': game.title,
+      'របៀបលេង': game.howToPlay,
+      'លក្ខខណ្ឌ': game.condition,
+      'លទ្ធផលទទួលបាន': game.result
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+    
+    // Set column widths for A4-ish format
+    worksheet['!cols'] = [
+      { wch: 5 },   // ល.រ
+      { wch: 25 },  // ឈ្មោះល្បែង
+      { wch: 50 },  // របៀបលេង
+      { wch: 35 },  // លក្ខខណ្ឌ
+      { wch: 35 }   // លទ្ធផល
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Games');
+    
+    XLSX.writeFile(workbook, 'បញ្ជីល្បែងសិក្សា_A4.xlsx');
+  };
   const [activeTab, setActiveTab] = useState<'quiz' | 'teams' | 'custom' | 'list'>('quiz');
   const [games, setGames] = useState<GameItem[]>(defaultGames);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -543,6 +570,12 @@ export default function EducationalGamesView({ onBack }: { onBack: () => void })
                   <p className="text-slate-500 text-sm mt-1">ព័ត៌មានលម្អិតពីរបៀបលេង លក្ខខណ្ឌ និងលទ្ធផលទទួលបាន</p>
                 </div>
               </div>
+              <button
+                onClick={handleExportExcel}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2"
+              >
+                <Download className="w-4 h-4" /> ទាញយកជា Excel (A4)
+              </button>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
